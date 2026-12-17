@@ -1,0 +1,9 @@
+sample,condition,day,replicate,path
+EC_orthoTAPE_R2_D6_no-dox_rep-1,no dox,D6,1,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D6_no-dox_rep-1_S3_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D6_no-dox_rep-2,no dox,D6,2,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D6_no-dox_rep-2_S4_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D6_yes-dox_rep-1,dox,D6,1,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D6_yes-dox_rep-1_S1_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D6_yes-dox_rep-2,dox,D6,2,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D6_yes-dox_rep-2_S2_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D13_no-dox_rep-1,no dox,D13,1,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D13_no-dox_rep-1_S7_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D13_no-dox_rep-2,no dox,D13,2,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D13_no-dox_rep-2_S8_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D13_yes-dox_rep-1,dox,D13,1,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D13_yes-dox_rep-1_S5_L001_R1_001.fastq.gz
+EC_orthoTAPE_R2_D13_yes-dox_rep-2,dox,D13,2,../../data/orthotape-fastqs/EC_orthoTAPE_R2_D13_yes-dox_rep-2_S6_L001_R1_001.fastq.gz

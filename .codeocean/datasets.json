@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"attached_datasets": [
+		{
+			"id": "2786f05f-bc28-46a0-8317-cbcd282853ce",
+			"mount": "orthotape-fastqs"
+		},
+		{
+			"id": "c9eafc87-bd9a-467b-b229-a34366248330",
+			"mount": "singleton-fastqs"
+		}
+	]
+}

@@ -1,0 +1,80 @@
+{
+	"version": 1,
+	"base_image": "codeocean/code-server-python-extensions-pack:code-server4.101.2python3.12.4aind-metadata-mcp0.4.2",
+	"options": {
+		"registry_host_arg": true,
+		"git_ask_pass": true,
+		"mount_secrets": true
+	},
+	"installers": {
+		"mamba": {
+			"packages": [
+				{
+					"name": "seqkit",
+					"version": "2.10.1"
+				},
+				{
+					"name": "snakemake",
+					"version": "9.27.2"
+				}
+			],
+			"channels": [
+				"bioconda"
+			]
+		},
+		"pip": {
+			"packages": [
+				{
+					"name": "altair",
+					"version": "5.5.0"
+				},
+				{
+					"name": "biopython",
+					"version": "1.85"
+				},
+				{
+					"name": "dask",
+					"version": "2025.10.0"
+				},
+				{
+					"name": "distributed",
+					"version": "2025.10.0"
+				},
+				{
+					"name": "ipykernel",
+					"version": "7.4.0"
+				},
+				{
+					"name": "nbclient",
+					"version": "0.11.0"
+				},
+				{
+					"name": "nbconvert",
+					"version": "7.18.0"
+				},
+				{
+					"name": "pandas",
+					"version": "2.3.3"
+				},
+				{
+					"name": "pyarrow",
+					"version": "22.0.0"
+				},
+				{
+					"name": "python-levenshtein",
+					"version": "0.27.1"
+				},
+				{
+					"name": "regex",
+					"version": "2025.9.18"
+				},
+				{
+					"name": "vl-convert-python",
+					"version": "1.9.0.post1"
+				}
+			],
+			"options": {},
+			"pre_install_options": {}
+		}
+	}
+}

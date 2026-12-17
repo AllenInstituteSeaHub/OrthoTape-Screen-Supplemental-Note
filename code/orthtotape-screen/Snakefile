@@ -1,0 +1,226 @@
+# Snakemake workflow for the orthoTAPE analysis, from raw reads to summary tables and figures.
+#
+# Each notebook in workflow/ is one rule. A rule runs its notebook with code/orthtotape-screen/ as
+# the working directory (all notebook paths are relative to it) and saves the executed notebook as
+# HTML to ../../scratch/notebooks/. The notebooks in workflow/ are not modified.
+#
+# Usage (from code/orthtotape-screen/):
+#   snakemake --cores all                    # run the pipeline
+#   snakemake --cores all -n                 # dry run: list the steps that would run
+#   snakemake --cores all --forcerun parse_tapes_and_edits   # rerun a step and everything after it
+#
+# The output folder is set by OUTPUT_DIR = "../../scratch" in each notebook's setup cell.
+# If you change it there, change OUTPUT_DIR below to match.
+
+import csv
+import os
+
+workdir: workflow.basedir
+
+OUTPUT_DIR = "../../scratch"
+DATA_DIR = f"{OUTPUT_DIR}/data"
+PLOTS_DIR = f"{OUTPUT_DIR}/plots"
+NOTEBOOK_DIR = f"{OUTPUT_DIR}/notebooks"
+LOG_DIR = f"{OUTPUT_DIR}/logs"
+
+# supplemental-note-figures is the exception: its figures and summary table are kept in the
+# repository, so it writes to results/ here instead of OUTPUT_DIR. Set in its setup cell as well.
+RESULTS_DIR = "results"
+RESULTS_DATA_DIR = f"{RESULTS_DIR}/data"
+RESULTS_PLOTS_DIR = f"{RESULTS_DIR}/plots"
+
+SAMPLESHEET = "config/samplesheet.csv"
+LIBRARY = "config/20251017_orthoTape_lib_cleaned.csv"
+MOTHERSHEET = "config/processed-orthotape-mothersheet.csv"
+
+with open(SAMPLESHEET) as f:
+    FASTQS = [row["path"] for row in csv.DictReader(f)]
+
+# Every rule runs its notebook the same way. Temporary files go to OUTPUT_DIR/tmp and core dumps
+# are switched off, so neither can fill the (often small) root disk.
+TMP_DIR = os.path.abspath(f"{OUTPUT_DIR}/tmp")
+RUN_NOTEBOOK = (
+    f"mkdir -p {TMP_DIR} && export TMPDIR={TMP_DIR} && ulimit -c 0 && "
+    "python scripts/run_notebook.py {input.notebook} {output.html} > {log} 2>&1"
+)
+
+
+def notebook(name):
+    return f"workflow/{name}.ipynb"
+
+
+def html(name):
+    return f"{NOTEBOOK_DIR}/{name}.html"
+
+
+def data(*names):
+    return [f"{DATA_DIR}/{name}" for name in names]
+
+
+def plots(*names):
+    """Each figure is saved as .svg, .png and .html."""
+    return [f"{PLOTS_DIR}/{name}.{ext}" for name in names for ext in ("svg", "png", "html")]
+
+
+def results_plots(*names):
+    """The same, for the figures kept in results/plots/."""
+    return [f"{RESULTS_PLOTS_DIR}/{name}.{ext}" for name in names for ext in ("svg", "png", "html")]
+
+
+rule all:
+    input:
+        html("analyze-orthotape-library"),
+        html("supplemental-note-figures"),
+
+
+# ---------------------------------------------------------------------------------------------
+# Processing. The heavy steps use every core given to Snakemake, so nothing runs beside them
+# (parse-tapes-and-edits and calculate-editing-rates need ~160 GB and ~145 GB of RAM on the full data).
+# ---------------------------------------------------------------------------------------------
+
+rule library_sanity_checks:
+    input:
+        notebook=notebook("library-sanity-checks"),
+        library=LIBRARY,
+    output:
+        html=html("library-sanity-checks"),
+        mothersheet=MOTHERSHEET,
+    log: f"{LOG_DIR}/library-sanity-checks.log"
+    benchmark: f"{LOG_DIR}/benchmarks/library-sanity-checks.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule split_runs_parallel:
+    input:
+        notebook=notebook("split-runs-parallel"),
+        samplesheet=SAMPLESHEET,
+        fastqs=FASTQS,
+    output:
+        html=html("split-runs-parallel"),
+        # Snakemake deletes this folder before the rule runs, so seqkit split2 never sees old chunks.
+        chunks=directory(f"{DATA_DIR}/fastqs"),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/split-runs-parallel.log"
+    benchmark: f"{LOG_DIR}/benchmarks/split-runs-parallel.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule parse_tapes_and_edits:
+    input:
+        notebook=notebook("parse-tapes-and-edits"),
+        samplesheet=SAMPLESHEET,
+        mothersheet=MOTHERSHEET,
+        chunks=f"{DATA_DIR}/fastqs",
+    output:
+        html=html("parse-tapes-and-edits"),
+        tables=data(
+            "TAPE_lens.csv",
+            "tape_parsing_stats.csv",
+            "all_tape_records.csv",
+            "annotated_all_tape_records.csv",
+            "per_barcode_summary.csv",
+        ),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/parse-tapes-and-edits.log"
+    benchmark: f"{LOG_DIR}/benchmarks/parse-tapes-and-edits.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule calculate_editing_rates:
+    input:
+        notebook=notebook("calculate-editing-rates"),
+        mothersheet=MOTHERSHEET,
+        records=data("all_tape_records.csv"),
+    output:
+        html=html("calculate-editing-rates"),
+        tables=data("parsed_all_tape_records.csv", "editing_rates_by_monomer.csv"),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/calculate-editing-rates.log"
+    benchmark: f"{LOG_DIR}/benchmarks/calculate-editing-rates.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule calculate_edit_based_corruption:
+    input:
+        notebook=notebook("calculate-edit-based-corruption"),
+        samplesheet=SAMPLESHEET,
+        tables=data("TAPE_lens.csv", "parsed_all_tape_records.csv"),
+    output:
+        html=html("calculate-edit-based-corruption"),
+        tables=data(
+            "editing_rate_with_corruption.csv",
+            "editing_rate_with_corruption_dox_and_no_dox.csv",
+            "editing_rate_replicate_average_with_corruption.csv",
+            "editing_rate_tape_barcode_average_with_corruption.csv",
+        ),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/calculate-edit-based-corruption.log"
+    benchmark: f"{LOG_DIR}/benchmarks/calculate-edit-based-corruption.tsv"
+    shell: RUN_NOTEBOOK
+
+
+# ---------------------------------------------------------------------------------------------
+# Summaries and figures
+# ---------------------------------------------------------------------------------------------
+
+rule analyze_orthotape_library:
+    input:
+        notebook=notebook("analyze-orthotape-library"),
+        samplesheet=SAMPLESHEET,
+        mothersheet=MOTHERSHEET,
+        tables=data(
+            "tape_parsing_stats.csv",
+            "editing_rates_by_monomer.csv",
+            "editing_rate_with_corruption_dox_and_no_dox.csv",
+            "editing_rate_replicate_average_with_corruption.csv",
+        ),
+    output:
+        html=html("analyze-orthotape-library"),
+        tables=data(
+            "per_design_summary_stats.csv",
+            "annotated_summarized_sequential_edits.csv",
+            "original-orthoTAPE-HEK3-playground.csv",
+            "hek3-playground-monomer1-by-barcode.csv",
+        ),
+        plots=plots(
+            # 1. Library coverage
+            "parsing-stats",
+            "log-histogram-of-tape-barcodes",
+            "barcode-count-all-runs",
+            # 2-4. Editing rates, invalid and non-sequential editing, reproducibility
+            "editing_rate_by_monomers",
+            "nonsequential_editing_rate",
+            "invalid_editing_rate",
+            "barcode_correlation",
+            "biological_replicate_correlation",
+            # 5. HEK3 playground
+            "RTT_v_PBS_lineplot",
+            "RTT_v_PBS_heatmap",
+            "hek3_playground_monomer1_ranked_bars",
+        ),
+    log: f"{LOG_DIR}/analyze-orthotape-library.log"
+    benchmark: f"{LOG_DIR}/benchmarks/analyze-orthotape-library.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule supplemental_note_figures:
+    input:
+        notebook=notebook("supplemental-note-figures"),
+        samplesheet=SAMPLESHEET,
+        mothersheet=MOTHERSHEET,
+        tables=data("editing_rates_by_monomer.csv", "editing_rate_with_corruption_dox_and_no_dox.csv"),
+    output:
+        html=html("supplemental-note-figures"),
+        # Kept in the repository: results/, not OUTPUT_DIR.
+        summary=f"{RESULTS_DATA_DIR}/tape_barcode_editing_corruption_summary.csv",
+        plots=results_plots(
+            # 1. Editing
+            "editing_rates_v_counts",
+            "nonsequential_editing_rate_v_editing_rate",
+            "invalid_editing_rate_v_editing_rate",
+            # 2. Corruption
+            "corruption_delta_v_editing_rate",
+        ),
+    log: f"{LOG_DIR}/supplemental-note-figures.log"
+    benchmark: f"{LOG_DIR}/benchmarks/supplemental-note-figures.tsv"
+    shell: RUN_NOTEBOOK

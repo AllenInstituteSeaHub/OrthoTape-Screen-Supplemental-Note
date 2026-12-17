@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@5.20.1"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+  <div id="vis"></div>
+  <script>
+    (function(vegaEmbed) {
+      var spec = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}, "axis": {"labelFontSize": 13, "titleFontSize": 14}, "legend": {"labelFontSize": 13, "labelLimit": 400, "titleFontSize": 14}}, "layer": [{"mark": {"type": "circle", "size": 100}, "encoding": {"tooltip": [{"field": "Design", "type": "nominal"}, {"field": "pct_edited_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_no_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_corrected", "format": ".2%", "type": "quantitative"}, {"field": "tape_reads_dox", "format": ",", "type": "quantitative"}], "x": {"axis": {"format": "%"}, "field": "corruption_rate_corrected", "title": "Corrupted Reads, Dox \u2212 No Dox (%)", "type": "quantitative"}, "y": {"axis": {"format": "%"}, "field": "pct_edited_dox", "title": "Percent Editing 1st Monomer (%)", "type": "quantitative"}}}, {"mark": {"type": "point", "color": "black", "filled": true, "opacity": 1, "size": 150}, "encoding": {"shape": {"field": "Design", "legend": {"direction": "vertical", "orient": "top"}, "scale": {"domain": ["Tape-1-Control-RTT9-PBS13", "DeepPrime250kscreen343-design1", "DeepPrime250kscreen96-design1"], "range": ["circle", "square", "triangle-up"]}, "title": "Design", "type": "nominal"}, "tooltip": [{"field": "Design", "type": "nominal"}, {"field": "pct_edited_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_no_dox", "format": ".2%", "type": "quantitative"}, {"field": "corruption_rate_corrected", "format": ".2%", "type": "quantitative"}, {"field": "tape_reads_dox", "format": ",", "type": "quantitative"}], "x": {"axis": {"format": "%"}, "field": "corruption_rate_corrected", "title": "Corrupted Reads, Dox \u2212 No Dox (%)", "type": "quantitative"}, "y": {"axis": {"format": "%"}, "field": "pct_edited_dox", "title": "Percent Editing 1st Monomer (%)", "type": "quantitative"}}, "transform": [{"filter": {"field": "Design", "oneOf": ["Tape-1-Control-RTT9-PBS13", "DeepPrime250kscreen343-design1", "DeepPrime250kscreen96-design1"]}}]}], "data": {"name": "data-b5aea037150bdabafc97653d8b35dea0"}, "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json", "datasets": {"data-b5aea037150bdabafc97653d8b35dea0": [{"Design": "DeepPrime250kscreen143-design1", "pct_edited_dox": 0.8486488954439406, "corruption_rate_dox": 0.06545811786262365, "corruption_rate_no_dox": 0.0050516450259441, "tape_reads_dox": 1085698.0, "corruption_rate_corrected": 0.06040647283667955}, {"Design": "DeepPrime250kscreen211-design1", "pct_edited_dox": 0.8871317735354673, "corruption_rate_dox": 0.05273651819206155, "corruption_rate_no_dox": 0.00607023804901775, "tape_reads_dox": 886029.0, "corruption_rate_corrected": 0.0466662801430438}, {"Design": "DeepPrime250kscreen318-design1", "pct_edited_dox": 0.6871845024118904, "corruption_rate_dox": 0.03306355469558945, "corruption_rate_no_dox": 0.0046270492370132, "tape_reads_dox": 1158437.0, "corruption_rate_corrected": 0.028436505458576247}, {"Design": "DeepPrime250kscreen343-design1", "pct_edited_dox": 0.8951578728759019, "corruption_rate_dox": 0.03294970268894935, "corruption_rate_no_dox": 0.0040548870293881, "tape_reads_dox": 1255852.0, "corruption_rate_corrected": 0.028894815659561254}, {"Design": "DeepPrime250kscreen45-design3", "pct_edited_dox": 0.8601263044515972, "corruption_rate_dox": 0.07396319155611555, "corruption_rate_no_dox": 0.0086849320864581, "tape_reads_dox": 989474.0, "corruption_rate_corrected": 0.06527825946965746}, {"Design": "DeepPrime250kscreen58-design1", "pct_edited_dox": 0.8014046229578118, "corruption_rate_dox": 0.03741771929721835, "corruption_rate_no_dox": 0.0044623107869304, "tape_reads_dox": 940397.0, "corruption_rate_corrected": 0.03295540851028795}, {"Design": "DeepPrime250kscreen84-design1", "pct_edited_dox": 0.7543635781813953, "corruption_rate_dox": 0.014446682648479849, "corruption_rate_no_dox": 0.0054796485905259495, "tape_reads_dox": 1318390.0, "corruption_rate_corrected": 0.008967034057953899}, {"Design": "DeepPrime250kscreen88-design3", "pct_edited_dox": 0.8927032471889147, "corruption_rate_dox": 0.044783420064760396, "corruption_rate_no_dox": 0.0071326631926986, "tape_reads_dox": 816955.0, "corruption_rate_corrected": 0.0376507568720618}, {"Design": "DeepPrime250kscreen92-design3", "pct_edited_dox": 0.7833726519435378, "corruption_rate_dox": 0.043068714467025954, "corruption_rate_no_dox": 0.00576355883927465, "tape_reads_dox": 851482.0, "corruption_rate_corrected": 0.0373051556277513}, {"Design": "DeepPrime250kscreen96-design1", "pct_edited_dox": 0.8236199883444753, "corruption_rate_dox": 0.0358176011038336, "corruption_rate_no_dox": 0.00600299506233945, "tape_reads_dox": 912440.0, "corruption_rate_corrected": 0.02981460604149415}, {"Design": "SyntheticEmilyDesign125-design1", "pct_edited_dox": 0.8741327590534274, "corruption_rate_dox": 0.07585999768624135, "corruption_rate_no_dox": 0.011661681557528999, "tape_reads_dox": 1007159.0, "corruption_rate_corrected": 0.06419831612871235}, {"Design": "SyntheticEmilyDesign132-design3", "pct_edited_dox": 0.8631313782386294, "corruption_rate_dox": 0.02296104138432175, "corruption_rate_no_dox": 0.00574516647329775, "tape_reads_dox": 2905035.0, "corruption_rate_corrected": 0.017215874911024}, {"Design": "SyntheticEmilyDesign76-design1", "pct_edited_dox": 0.6493245023380311, "corruption_rate_dox": 0.0146479633806945, "corruption_rate_no_dox": 0.0052023145052975, "tape_reads_dox": 994521.0, "corruption_rate_corrected": 0.009445648875397}, {"Design": "SyntheticEmilyDesign92-design1", "pct_edited_dox": 0.39627786916618235, "corruption_rate_dox": 0.016573989404812, "corruption_rate_no_dox": 0.0038546006089378, "tape_reads_dox": 1194449.0, "corruption_rate_corrected": 0.012719388795874201}, {"Design": "Tape-1-Control-RTT9-PBS13", "pct_edited_dox": 0.6332320023566481, "corruption_rate_dox": 0.09439568295556569, "corruption_rate_no_dox": 0.004889107549862701, "tape_reads_dox": 680773.0, "corruption_rate_corrected": 0.08950657540570299}, {"Design": "pechyron_22.4-design3", "pct_edited_dox": 0.9304465355916549, "corruption_rate_dox": 0.14499376214942256, "corruption_rate_no_dox": 0.01534968581977325, "tape_reads_dox": 1118662.0, "corruption_rate_corrected": 0.1296440763296493}]}};
+      var embedOpt = {"mode": "vega-lite"};
+
+      function showError(el, error){
+          el.innerHTML = ('<div style="color:red;">'
+                          + '<p>JavaScript Error: ' + error.message + '</p>'
+                          + "<p>This usually means there's a typo in your chart specification. "
+                          + "See the javascript console for the full traceback.</p>"
+                          + '</div>');
+          throw error;
+      }
+      const el = document.getElementById('vis');
+      vegaEmbed("#vis", spec, embedOpt)
+        .catch(error => showError(el, error));
+    })(vegaEmbed);
+
+  </script>
+</body>
+</html>

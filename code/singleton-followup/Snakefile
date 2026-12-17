@@ -1,0 +1,163 @@
+# Snakemake workflow for the orthoTAPE singleton follow-up, from raw reads to summary tables and figures.
+#
+# Each notebook in workflow/ is one rule. A rule runs its notebook with code/singleton-followup/ as
+# the working directory (all notebook paths are relative to it) and saves the executed notebook as
+# HTML to ../../scratch/singleton-followup/notebooks/. The notebooks in workflow/ are not modified.
+#
+# Usage (from code/singleton-followup/):
+#   snakemake --cores all                    # run the pipeline
+#   snakemake --cores all -n                 # dry run: list the steps that would run
+#   snakemake --cores all --forcerun parse_tapes_and_edits   # rerun a step and everything after it
+#
+# The output folder is set by OUTPUT_DIR = "../../scratch/singleton-followup" in each notebook's
+# setup cell. If you change it there, change OUTPUT_DIR below to match. It is kept apart from the
+# orthoTAPE screen's output folder because the two pipelines write files with the same names.
+
+import csv
+import os
+
+workdir: workflow.basedir
+
+OUTPUT_DIR = "../../scratch/singleton-followup"
+DATA_DIR = f"{OUTPUT_DIR}/data"
+PLOTS_DIR = f"{OUTPUT_DIR}/plots"
+NOTEBOOK_DIR = f"{OUTPUT_DIR}/notebooks"
+LOG_DIR = f"{OUTPUT_DIR}/logs"
+
+INPUT_SAMPLESHEET = "config/orthoTAPE_input_samplesheet.csv"
+SAMPLESHEET = "config/samples.csv"
+DESIGNS = "config/orthoTAPE_singleton_designs.csv"
+
+# config/samples.csv is written by prepare-samplesheet, but it is kept in the repository, so it is
+# there to read when Snakemake starts.
+with open(SAMPLESHEET) as f:
+    FASTQS = [row["path"] for row in csv.DictReader(f)]
+
+# Every rule runs its notebook the same way. Temporary files go to OUTPUT_DIR/tmp and core dumps
+# are switched off, so neither can fill the (often small) root disk.
+TMP_DIR = os.path.abspath(f"{OUTPUT_DIR}/tmp")
+RUN_NOTEBOOK = (
+    f"mkdir -p {TMP_DIR} && export TMPDIR={TMP_DIR} && ulimit -c 0 && "
+    "python scripts/run_notebook.py {input.notebook} {output.html} > {log} 2>&1"
+)
+
+
+def notebook(name):
+    return f"workflow/{name}.ipynb"
+
+
+def html(name):
+    return f"{NOTEBOOK_DIR}/{name}.html"
+
+
+def data(*names):
+    return [f"{DATA_DIR}/{name}" for name in names]
+
+
+def plots(*names):
+    """Each figure is saved as .svg, .png and .html."""
+    return [f"{PLOTS_DIR}/{name}.{ext}" for name in names for ext in ("svg", "png", "html")]
+
+
+rule all:
+    input:
+        html("calculate-tape-stats"),
+        html("supplemental-note-figures"),
+
+
+# ---------------------------------------------------------------------------------------------
+# Processing. The two parsers use every core given to Snakemake (one sample per core), so nothing
+# runs beside them.
+# ---------------------------------------------------------------------------------------------
+
+rule prepare_samplesheet:
+    input:
+        notebook=notebook("prepare-samplesheet"),
+        samplesheet=INPUT_SAMPLESHEET,
+    output:
+        html=html("prepare-samplesheet"),
+        samplesheet=SAMPLESHEET,
+    log: f"{LOG_DIR}/prepare-samplesheet.log"
+    benchmark: f"{LOG_DIR}/benchmarks/prepare-samplesheet.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule parse_tapes_and_edits:
+    input:
+        notebook=notebook("parse-tapes-and-edits"),
+        samplesheet=SAMPLESHEET,
+        fastqs=FASTQS,
+    output:
+        html=html("parse-tapes-and-edits"),
+        tables=data(
+            "all_tape_records.csv",
+            "all_tape_records.pkl",
+            "tape_parsing_stats.csv",
+            "tape_parsing_stats.pkl",
+        ),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/parse-tapes-and-edits.log"
+    benchmark: f"{LOG_DIR}/benchmarks/parse-tapes-and-edits.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule quantify_tape_corruption:
+    input:
+        notebook=notebook("quantify-tape-corruption"),
+        samplesheet=SAMPLESHEET,
+        fastqs=FASTQS,
+        records=data("all_tape_records.pkl"),
+    output:
+        html=html("quantify-tape-corruption"),
+        tables=data("all-read-corruption-stats.pkl", "corruption_summary.csv"),
+    threads: workflow.cores
+    log: f"{LOG_DIR}/quantify-tape-corruption.log"
+    benchmark: f"{LOG_DIR}/benchmarks/quantify-tape-corruption.tsv"
+    shell: RUN_NOTEBOOK
+
+
+# ---------------------------------------------------------------------------------------------
+# Summaries and figures
+# ---------------------------------------------------------------------------------------------
+
+rule calculate_tape_stats:
+    input:
+        notebook=notebook("calculate-tape-stats"),
+        samplesheet=SAMPLESHEET,
+        designs=DESIGNS,
+        tables=data("all_tape_records.pkl", "tape_parsing_stats.pkl"),
+    output:
+        html=html("calculate-tape-stats"),
+        tables=data("editing_per_monomer.csv"),
+        plots=plots(
+            # Parsing statistics
+            "reads_with_tapes",
+            "perc_reads_with_tapes",
+            # Editing statistics
+            "total_perc_editing",
+            "expected_perc_editing",
+            "expected_perc_editing_per_monomer",
+            "perc_nonsequential_editing",
+        ),
+    log: f"{LOG_DIR}/calculate-tape-stats.log"
+    benchmark: f"{LOG_DIR}/benchmarks/calculate-tape-stats.tsv"
+    shell: RUN_NOTEBOOK
+
+
+rule supplemental_note_figures:
+    input:
+        notebook=notebook("supplemental-note-figures"),
+        samplesheet=SAMPLESHEET,
+        designs=DESIGNS,
+        tables=data("all_tape_records.pkl", "editing_per_monomer.csv", "corruption_summary.csv"),
+    output:
+        html=html("supplemental-note-figures"),
+        tables=data("singleton_summary.csv", "singleton_summary_with_editing_per_monomer.csv"),
+        plots=plots(
+            "supp_dox_perc_editing_per_monomer",
+            "supp_perc_nonsequential_editing",
+            "supp_perc_editing_vs_corruption",
+        ),
+    log: f"{LOG_DIR}/supplemental-note-figures.log"
+    benchmark: f"{LOG_DIR}/benchmarks/supplemental-note-figures.tsv"
+    shell: RUN_NOTEBOOK
