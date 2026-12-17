@@ -3,6 +3,9 @@
 *Analysis repository for the OrthoTape screen and singleton validations published as a supplemental note to [Multimodal, autobiographical phylogenetics 
 of cell lineage, signaling and type]()* (**Link to come**)
 
+**Supplemental Note Authors:**
+Florence Abadie (Analysis, Design), Emily Cliff (Design, Execution Lead), Molly Gasperini (Team lead, Design), Jesse Gray (Advisor), Will Hannon (Analysis), Shruthi Vijay Kumar (Lab Work), Andrea Loes (Team lead, Advisor), Shuhua Luo (Tissue Culture), Jay Shendure (Advisor, Analysis), Hannah Starkey (Lab Work), Grace Travis (Lab Work)
+
 ## Overview
 
 We initiated a high-throughput pooled screen of over 1,000 new [DNA Typewriter](https://www.nature.com/articles/s41586-022-04922-8) Tape designs (1) to find designs with higher editing rates than our current best Tape (Tape-1, `TGATGGTGAGCACG`) and (2) to identify designs with orthogonal spacer sequences that can be edited independently. Ultimatley, two Tape designs were carried forward into the main paper, [Multimodal, autobiographical phylogenetics of cell lineage, signaling and type](): DeepPrime250kscreen343-design1 (DP343, `TGGTGGAAACATCC`) and DeepPrime250kscreen96-design1 (DP96, `CTATGGATTATCAG`).
@@ -45,7 +48,7 @@ We parsed the Tapes from the raw reads using a fuzzy regular expression approach
 
 ## Repository Structure
 
-*This repository is laid out as a [CodeOcean](https://codeocean.com/) capsule. All of the code for the [OrthoTape screen](code/orthtotape-screen) and [Singleton validation](code/singleton-followup) are in [`code/`](code). The raw reads will be available on the NCBI SRA upon publication.
+*This repository is laid out as a [CodeOcean](https://codeocean.com/) capsule. All of the code for the [OrthoTape screen](code/orthtotape-screen) and [Singleton validation](code/singleton-followup) are in [`code/`](code). The raw reads will be available on the NCBI SRA upon publication.*
 
 <pre>
 .
